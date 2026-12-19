@@ -249,7 +249,9 @@ $placeholder = $builder->width(800)->ratio(16/9)->placeholder();
 
 All setter methods accept `null` safely and return `$this` for chaining.
 
-For a single URL, width is chosen from explicit `width`, then `max`, `min`, and finally `defaultWidth`. For a srcset, explicit `width` fills in missing range bounds; `width` and `height` together preserve the crop ratio across candidates. Each range contains at most 50 widths and includes its maximum. Nonpositive preset dimensions, ratios and intervals are ignored.
+For a single URL, width is chosen from explicit `width`, then `max`, `min`, and finally `defaultWidth`. For a srcset, explicit `width` fills in missing range bounds. Together, `width` and `height` preserve the crop ratio across candidates. Each range contains at most 50 widths and includes its maximum. Nonpositive preset dimensions, ratios and intervals are ignored.
+
+Responsive images are capped at the original width when known. A raster image smaller than the preset minimum gets one candidate at its original width. SVGs and images without a known width keep the configured range. Single URLs and placeholders keep their requested dimensions.
 
 Asset path segments are percent-encoded before [URL signing](https://imageboss.me/docs/security). Custom download names are encoded as a single option value; path separators are replaced with hyphens. Placeholder backgrounds accept named colors, hex and numeric RGB/HSL colors; other expressions are omitted.
 

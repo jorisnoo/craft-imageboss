@@ -294,6 +294,40 @@ it('generates correct widths with custom interval', function () {
     expect($widths)->toBe([200, 400, 600]);
 });
 
+it('limits responsive widths to the raster source and keeps the final width', function (?int $width, string $path, array $expected) {
+    $asset = createMockAsset(width: $width, path: $path);
+    $candidates = createBuilder($asset)->min(400)->max(1000)->interval(200)->srcset();
+
+    expect(array_column($candidates, 'width'))->toBe($expected);
+})->with([
+    'below minimum' => [267, 'photo.jpg', [267]],
+    'at minimum' => [400, 'photo.jpg', [400]],
+    'between steps' => [705, 'photo.webp', [400, 600, 705]],
+    'on a step' => [800, 'photo.png', [400, 600, 800]],
+    'above maximum' => [1200, 'photo.jpg', [400, 600, 800, 1000]],
+    'unknown' => [null, 'photo.jpg', [400, 600, 800, 1000]],
+    'invalid' => [0, 'photo.jpg', [400, 600, 800, 1000]],
+    'vector' => [120, 'logo.SVG', [400, 600, 800, 1000]],
+]);
+
+it('scales a small preset crop without changing the placeholder or single URL', function () {
+    $builder = createBuilder(createMockAsset(width: 160, height: 120))->preset('card');
+    $result = $builder->transform();
+
+    expect($result->srcset())->toContain('/cover/160x200/')->toEndWith(' 160w')
+        ->and($result->last()->height)->toBe(200)
+        ->and($builder->url())->toContain('/cover/800x1000/')
+        ->and(rawurldecode($builder->placeholder()))->toContain("width='300' height='375'");
+});
+
+it('limits native Craft transform requests before generating URLs', function () {
+    $asset = createMockAsset(width: 400, height: 267);
+    $asset->shouldReceive('getUrl')->once()->with(['width' => 400])->andReturn('/small.jpg');
+    $builder = createBuilder($asset, createSettings(['source' => null]));
+
+    expect($builder->preset('hero')->srcsetString())->toBe('/small.jpg 400w');
+});
+
 it('always includes max width in srcset', function () {
     $builder = createBuilder()->min(300)->max(700)->interval(200);
 

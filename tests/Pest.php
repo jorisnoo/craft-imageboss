@@ -36,6 +36,7 @@ function createMockAsset(
 ): Mockery\MockInterface {
     $asset = Mockery::mock(\craft\elements\Asset::class)->shouldIgnoreMissing();
     $asset->shouldReceive('getPath')->andReturn($path);
+    $asset->shouldReceive('getExtension')->andReturn(pathinfo($path, PATHINFO_EXTENSION));
     $asset->shouldReceive('getHasFocalPoint')->andReturn($hasFocalPoint);
 
     if ($hasFocalPoint && $focalPoint) {

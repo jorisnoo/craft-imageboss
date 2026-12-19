@@ -429,6 +429,11 @@ class ImageBossBuilder
         $settings = $this->getSettings();
         $min = $this->min ?? $this->width ?? max(1, $settings->defaultWidth);
         $max = $this->max ?? $this->width ?? $min;
+        $sourceWidth = $this->asset->getWidth();
+        if ($sourceWidth > 0 && $sourceWidth < $max && strtolower($this->asset->getExtension()) !== 'svg') {
+            $max = $sourceWidth;
+        }
+
         $min = min($min, $max);
         // Spread very large ranges across the budget; always keep both endpoints.
         $minStep = intdiv(max(0, $max - $min - 1), self::MAX_CANDIDATES - 1) + 1;
