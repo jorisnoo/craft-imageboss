@@ -429,7 +429,8 @@ class ImageBossBuilder
         $settings = $this->getSettings();
         $min = $this->min ?? $this->width ?? max(1, $settings->defaultWidth);
         $max = $this->max ?? $this->width ?? $min;
-        $sourceWidth = $this->asset->getWidth();
+        // A transform with no target dimensions reads the original size even if the asset has an active transform.
+        $sourceWidth = $this->asset->getWidth(['upscale' => false]);
         if ($sourceWidth > 0 && $sourceWidth < $max && strtolower($this->asset->getExtension()) !== 'svg') {
             $max = $sourceWidth;
         }

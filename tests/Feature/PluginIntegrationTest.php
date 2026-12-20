@@ -49,6 +49,22 @@ it('registers the Craft variable and renders Twig filters without a site request
         ->and(rawurldecode($render('{{ asset|imageboss_placeholder(options) }}', $options + ['color' => 'red'])))->toContain("background:red");
 });
 
+it('uses the original width without changing an active Craft transform', function (int $width) {
+    Craft::$app->shouldReceive('getImages->getSupportedImageFormats')->andReturn(['jpg']);
+    $asset = Mockery::mock(Asset::class)->makePartial();
+    $asset->kind = Asset::KIND_IMAGE;
+    $asset->setWidth(400);
+    $asset->setHeight(267);
+    $asset->shouldReceive('getExtension')->andReturn('jpg');
+    $asset->shouldReceive('getMimeType')->andReturn('image/jpeg');
+    $asset->shouldReceive('getUrl')->andReturn('/photo.jpg');
+    $asset->setTransform(['width' => $width, 'upscale' => true]);
+
+    $builder = createBuilder($asset, createSettings(['source' => null]));
+    expect($builder->preset('hero')->srcsetString())->toBe('/photo.jpg 400w')
+        ->and($asset->getWidth())->toBe($width);
+})->with([200, 1200]);
+
 it('queues only the affected master URLs on successful asset events', function () {
     $jobs = [];
     $queue = Mockery::mock();
