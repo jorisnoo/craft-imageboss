@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-21
+
+### Breaking
+
+- ImageBoss now requires PHP 8.4 or later. Sites running PHP 8.3 can stay on ImageBoss 1.1.x until they upgrade PHP.
+
+### Fixed
+
+- ImageBoss and native Craft transforms now limit responsive image widths to the original file’s width, even when a Craft transform is already active. If the image is narrower than the preset minimum, the browser gets just the original width.
+- SVGs and images with unknown widths keep the configured range. Single image URLs and placeholders keep their requested dimensions.
+
 ## [1.1.3] - 2026-11-19
 
 ### Fixed
