@@ -4,13 +4,15 @@
 
 ## Requirements
 
-- PHP 8.4+
-- Craft CMS 5
+- PHP 8.2+
+- Craft CMS 4
+
+This is the `craft-4` branch, for sites that stay on Craft 4. Craft 5 sites use the tagged releases from `main`.
 
 ## Installation
 
 ```bash
-composer require jorisnoo/craft-imageboss
+composer require jorisnoo/craft-imageboss:dev-craft-4
 ```
 
 Copy the config file to `config/imageboss.php`:

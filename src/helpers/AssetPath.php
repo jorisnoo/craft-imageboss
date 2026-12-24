@@ -19,7 +19,6 @@ final class AssetPath
                 $parts[] = basename(str_replace('\\', '/', (string) App::parseEnv($fs->path)));
             }
         }
-        $parts[] = App::parseEnv($volume->getSubpath());
         $parts[] = $asset->getPath();
 
         $encoded = [];

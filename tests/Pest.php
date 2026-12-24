@@ -51,7 +51,6 @@ function createMockAsset(
     $fs = Mockery::mock(\craft\base\FsInterface::class)->shouldIgnoreMissing();
     $volume = Mockery::mock(\craft\models\Volume::class)->shouldIgnoreMissing();
     $volume->shouldReceive('getFs')->andReturn($fs);
-    $volume->shouldReceive('getSubpath')->andReturn('');
     $asset->shouldReceive('getVolume')->andReturn($volume);
 
     return $asset;

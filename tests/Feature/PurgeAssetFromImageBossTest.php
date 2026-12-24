@@ -17,7 +17,6 @@ it('includes volume folder when configured', function () {
 
     $volume = Mockery::mock(\craft\models\Volume::class)->shouldIgnoreMissing();
     $volume->shouldReceive('getFs')->andReturn($fs);
-    $volume->shouldReceive('getSubpath')->andReturn('');
 
     $asset = Mockery::mock(Asset::class)->shouldIgnoreMissing();
     $asset->shouldReceive('getVolume')->andReturn($volume);
@@ -35,7 +34,6 @@ it('excludes volume folder when disabled', function () {
 
     $volume = Mockery::mock(\craft\models\Volume::class)->shouldIgnoreMissing();
     $volume->shouldReceive('getFs')->andReturn($fs);
-    $volume->shouldReceive('getSubpath')->andReturn('');
 
     $asset = Mockery::mock(Asset::class)->shouldIgnoreMissing();
     $asset->shouldReceive('getVolume')->andReturn($volume);
@@ -45,23 +43,6 @@ it('excludes volume folder when disabled', function () {
 
     expect($listener->buildPurgeUrl($asset))
         ->toBe('https://img.imageboss.me/test-source/photo.jpg');
-});
-
-it('includes subpath in purge url', function () {
-    $fs = Mockery::mock(\craft\base\FsInterface::class)->shouldIgnoreMissing();
-
-    $volume = Mockery::mock(\craft\models\Volume::class)->shouldIgnoreMissing();
-    $volume->shouldReceive('getFs')->andReturn($fs);
-    $volume->shouldReceive('getSubpath')->andReturn('media/images');
-
-    $asset = Mockery::mock(Asset::class)->shouldIgnoreMissing();
-    $asset->shouldReceive('getVolume')->andReturn($volume);
-    $asset->shouldReceive('getPath')->andReturn('photo.jpg');
-
-    $listener = new TestablePurgeAssetFromImageBoss(createSettings());
-
-    expect($listener->buildPurgeUrl($asset))
-        ->toBe('https://img.imageboss.me/test-source/media/images/photo.jpg');
 });
 
 it('sanitizes backslashes in asset path', function () {
