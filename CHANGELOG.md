@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.1] - 2026-12-29
+
+### Fixed
+
+- Downloads that set only a format, quality or animation now apply it, using the default width. They used to deliver the original file.
+
 ## [1.2.0] - 2026-12-21
 
 ### Breaking
