@@ -49,6 +49,23 @@ it('registers the Craft variable and renders Twig filters without a site request
         ->and(rawurldecode($render('{{ asset|imageboss_placeholder(options) }}', $options + ['color' => 'red'])))->toContain("background:red");
 });
 
+it('keeps download transforms without explicit dimensions', function (string $expression, string $options) {
+    $craft = (new ReflectionClass(CraftVariable::class))->newInstanceWithoutConstructor();
+    Event::trigger($craft, CraftVariable::EVENT_INIT);
+    $url = $this->twig->createTemplate("{{ imageboss.$expression }}")->render([
+        'imageboss' => $craft->get('imageboss'),
+        'asset' => createMockAsset(path: 'photo.png'),
+    ]);
+
+    expect($url)->toBe("https://img.imageboss.me/photos/width/1000/fp-x:0.5,fp-y:0.5,$options/photo.png");
+})->with([
+    'format' => ["from(asset).format('jpg').download('photo.jpg').url()", 'format:jpg,download:photo.jpg'],
+    'quality' => ['from(asset).download(true).quality(80).url()', 'format:auto,quality:80,download:1'],
+    'animation' => ['from(asset).animation().download(true).url()', 'format:auto,animation:true,download:1'],
+    'video' => ["from(asset).animation().format('mp4').download(true).url()", 'format:mp4,animation:true,download:1'],
+    'shorthand' => ["url(asset, { format: 'jpg', quality: 80, download: 'photo.jpg' })", 'format:jpg,quality:80,download:photo.jpg'],
+]);
+
 it('uses the original width without changing an active Craft transform', function (int $width) {
     Craft::$app->shouldReceive('getImages->getSupportedImageFormats')->andReturn(['jpg']);
     $asset = Mockery::mock(Asset::class)->makePartial();

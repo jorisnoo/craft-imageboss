@@ -201,7 +201,7 @@ class ImageBossBuilder
 
     public function url(): string
     {
-        if ($this->download !== null && ! $this->hasTransformDimensions()) {
+        if ($this->download !== null && ! $this->hasTransformOptions()) {
             return $this->cdn();
         }
 
@@ -210,13 +210,16 @@ class ImageBossBuilder
         return $this->generateUrlForWidth($width);
     }
 
-    private function hasTransformDimensions(): bool
+    private function hasTransformOptions(): bool
     {
         return $this->width !== null
             || $this->height !== null
             || $this->ratio !== null
             || $this->min !== null
-            || $this->max !== null;
+            || $this->max !== null
+            || $this->format !== null
+            || $this->quality !== null
+            || $this->animation;
     }
 
     /**

@@ -216,12 +216,9 @@ With a placeholder for lazy loading:
 ```php
 use Noo\CraftImageboss\builders\ImageBossBuilder;
 
-// Via the plugin variable
-$builder = Plugin::$plugin->variable->from($asset);
-
-$url = $builder->width(800)->url();
-$srcset = $builder->preset('hero')->srcsetString();
-$placeholder = $builder->width(800)->ratio(16/9)->placeholder();
+$url = (new ImageBossBuilder($asset))->width(800)->url();
+$srcset = (new ImageBossBuilder($asset))->preset('hero')->srcsetString();
+$placeholder = (new ImageBossBuilder($asset))->width(800)->ratio(16/9)->placeholder();
 ```
 
 ### Builder Methods

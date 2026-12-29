@@ -752,6 +752,25 @@ it('falls back to asset url for cdn download when no source is configured', func
     expect($url)->toBe('/uploads/docs/report.pdf');
 });
 
+it('keeps plain downloads on the CDN until a transform is requested', function () {
+    $settings = createSettings(['presets' => ['jpeg' => ['format' => 'jpg']]]);
+    $builder = createBuilder(createMockAsset(path: 'photo.png'), $settings)->download(true);
+
+    expect($builder->animation(false)->quality(0)->format(null)->url())->toContain('/cdn/download:1/photo.png')
+        ->and($builder->preset('jpeg')->url())->toContain('/width/1000/', 'format:jpg,download:1/photo.png')
+        ->and($builder->cdn())->toContain('/cdn/download:1/photo.png');
+});
+
+it('uses the default width for a Craft download transform without dimensions', function () {
+    $asset = createMockAsset(path: 'photo.png');
+    $asset->shouldReceive('getUrl')
+        ->with(['width' => 900, 'format' => 'jpg', 'quality' => 80])
+        ->andReturn('/transformed/photo.jpg');
+    $builder = createBuilder($asset, createSettings(['source' => null, 'defaultWidth' => 900]));
+
+    expect($builder->format('jpg')->quality(80)->download('photo.jpg')->url())->toBe('/transformed/photo.jpg');
+});
+
 it('signs cdn download url when token is set', function () {
     $asset = createMockAsset(path: 'docs/report.pdf');
     $url = createBuilder($asset, createSettings(['token' => 'secret']))->download(true)->url();
